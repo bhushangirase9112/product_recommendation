@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Product Recommendation Chatbot</title>
+  <style>
+    html, body {
+      height: 100%;
+      margin: 0;
+      padding: 0;
+      width: 100vw;
+      box-sizing: border-box;
+      font-family: Arial, sans-serif;
+      background: #f7f7f7;
+      font-size: 20px;
+    }
+    body {
+      height: 100vh;
+      width: 100vw;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      align-items: stretch;
+      justify-content: stretch;
+    }
+    .chat-container {
+      width: 100vw;
+      height: 100vh;
+      margin: 0;
+      background: #fff;
+      border-radius: 0;
+      box-shadow: none;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+    }
+    .chat-log {
+      flex: 1 1 auto;
+      min-height: 0;
+      max-height: none;
+      overflow-y: auto;
+      margin: 24px 32px 0 32px;
+    }
+    .user-msg, .bot-msg { margin: 10px 0; }
+    .user-msg {
+      text-align: right;
+      color: #0078d7;
+      font-size: 1.1em;
+    }
+    .bot-msg {
+      text-align: left;
+      color: #222;
+      font-size: 1.1em;
+    }
+    .product-list { margin: 16px 0; }
+    .product { border: 1px solid #eee; border-radius: 6px; padding: 10px; margin-bottom: 10px; background: #fafafa; }
+    .product img { max-width: 100px; max-height: 120px; display: block; margin-bottom: 8px; }
+    .disclaimer { font-size: 0.9em; color: #888; margin-top: 20px; }
+    .input-row {
+      display: flex;
+      margin: 24px 32px 32px 32px;
+    }
+    .input-row input {
+      flex: 1;
+      padding: 18px;
+      font-size: 1.3em;
+      border-radius: 4px 0 0 4px;
+      border: 1px solid #ccc;
+    }
+    .input-row button {
+      padding: 18px 32px;
+      font-size: 1.3em;
+      border: none;
+      background: #0078d7;
+      color: #fff;
+      border-radius: 0 4px 4px 0;
+      cursor: pointer;
+    }
+    .input-row button:hover { background: #005fa3; }
+  </style>
+</head>
+<body>
+  <div class="chat-container">
+    <h2>Product Recommendation Chatbot</h2>
+    <div class="chat-log" id="chat-log"></div>
+    <form id="chat-form" class="input-row">
+      <input type="text" id="user-input" placeholder="Ask about hair-fall products..." autocomplete="off" required />
+      <button type="submit">Send</button>
+    </form>
+  </div>
+  <script>
+    const chatLog = document.getElementById('chat-log');
+    const chatForm = document.getElementById('chat-form');
+    const userInput = document.getElementById('user-input');
+
+    function appendUserMessage(message) {
+      const div = document.createElement('div');
+      div.className = 'user-msg';
+      div.textContent = message;
+      chatLog.appendChild(div);
+    }
+
+    function appendBotMessage(data) {
+      const div = document.createElement('div');
+      div.className = 'bot-msg';
+      div.innerHTML = `<div>${data.answer}</div>`;
+      if (data.products && data.products.length > 0) {
+        const list = document.createElement('div');
+        list.className = 'product-list';
+        data.products.forEach(product => {
+          const prodDiv = document.createElement('div');
+          prodDiv.className = 'product';
+          prodDiv.innerHTML = `
+            <strong><a href="${product.url}" target="_blank">${product.name}</a></strong><br>
+            ${product.image_url && product.image_url !== "Not found in sources" ? `<img src="${product.image_url}" alt="${product.name}">` : ''}
+            <div><b>Pros:</b> ${product.pros}</div>
+            <div><b>Cons:</b> ${product.cons}</div>
+            <div><b>Suitable for:</b> ${product.suitable_for}</div>
+          `;
+          list.appendChild(prodDiv);
+        });
+        div.appendChild(list);
+      }
+      if (data.disclaimer) {
+        div.innerHTML += `<div class="disclaimer">${data.disclaimer}</div>`;
+      }
+      chatLog.appendChild(div);
+      chatLog.scrollTop = chatLog.scrollHeight;
+    }
+
+    // Generate or retrieve a persistent UUID for the user
+    function getUserId() {
+      let userId = localStorage.getItem('chatbot_user_id');
+      if (!userId) {
+        userId = crypto.randomUUID();
+        localStorage.setItem('chatbot_user_id', userId);
+      }
+      return userId;
+    }
+
+    chatForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const message = userInput.value.trim();
+      if (!message) return;
+      appendUserMessage(message);
+      userInput.value = '';
+      // Call your /chat API
+      try {
+        const response = await fetch('http://127.0.0.1:8000/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ user_query: message, user_id: getUserId() })
+        });
+        const data = await response.json();
+        appendBotMessage(data);
+      } catch (err) {
+        appendBotMessage({ answer: "Sorry, there was an error connecting to the chatbot.", products: [], disclaimer: "" });
+      }
+    });
+  </script>
+</body>
+</html>
