@@ -52,9 +52,6 @@ Open `chatbot.html` in your browser to interact with the chatbot.
 - Modify `langchain_agent_for_search.py` and `llm_and_tool.py` to change the LLM or agent logic.
 - Update `chatbot.html` for UI changes.
 
-## License
-This project is licensed under the MIT License.
-
 ## Environment Variables (.env)
 
 This project requires a `.env` file in the root directory to store API keys and other sensitive information. The `.env` file is used to configure access to external services such as Tavily and Mistral.
@@ -64,20 +61,4 @@ This project requires a `.env` file in the root directory to store API keys and 
 TAVILY_API_KEY=your_tavily_api_key_here
 MISTRAL_API_KEY=your_mistral_api_key_here
 GROQ_API_KEY=your_groq_api_key_here
-```
-
-- Replace the values with your actual API keys.
-- The application uses the `python-dotenv` package to load these variables automatically.
-- **Do not commit your `.env` file to version control.**
-
-The environment variables are loaded in `langchain_agent_for_search.py` and `llm_and_tool.py` using:
-```python
-from dotenv import load_dotenv
-load_dotenv()
-```
-
-You can access the variables in your code with:
-```python
-import os
-api_key = os.getenv("TAVILY_API_KEY")
 ```
