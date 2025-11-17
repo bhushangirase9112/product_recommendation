@@ -49,8 +49,31 @@ def mistral_llm(prompt, user_query):
     )
 
     result = agent.invoke({"messages": [{"role": "user", "content": f"{user_query}"}]})
+    print("-------------------------------------------------------------------------------------------------------------------")
+    print(result)
+    print("--------------------------------------------------------")
+    print(result["messages"][-1].content)
+    print("--------------------------------------------------------")
+     # Try to extract JSON from LLM output (strip code block markers if present)
+    result = result["messages"][-1].content
+    import re
+    # Remove code block markers if present
+    # match = re.search(r"```json\\s*(.*?)```", json_str, re.DOTALL)
+    # if match:
+    #     json_str = match.group(1)
+    # else:
+    #     # Try generic code block
+    #     match = re.search(r"```\\s*(.*?)```", json_str, re.DOTALL)
+    #     if match:
+    #         json_str = match.group(1)
+    clean = re.sub(r"```(?:json)?", "", result).strip()
+    json_str = clean.strip()
 
-    return result["messages"][-1].content
+    print("Extracted JSON string:")
+    print(json_str)
+    
+
+    return json_str
 
 
 

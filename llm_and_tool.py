@@ -67,8 +67,8 @@ def ask_llm(user_query, chat_history):
         """
 
     # result = groq_llm_provider(prompt)
-    result = groq_llm(prompt, user_query)
-    # result = mistral_llm(prompt)
+    # result = groq_llm(prompt, user_query)
+    result = mistral_llm(prompt, user_query)
     print("groq llm result received: ---------------------------------------------------------------------------------")
     return result
 
